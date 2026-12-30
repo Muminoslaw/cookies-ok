@@ -1,0 +1,38 @@
+{
+  "languageName": {
+    "message": "English"
+  },
+  "description": {
+    "message": "Accepts cookie banners for you and clears away ad-blocker pop-ups and empty ad boxes. Works locally, sends nothing."
+  },
+  "enabled": {
+    "message": "Accept automatically"
+  },
+  "siteOn": {
+    "message": "Run on this site"
+  },
+  "unsupported": {
+    "message": "Not available on this page"
+  },
+  "reload": {
+    "message": "Reload page"
+  },
+  "count": {
+    "message": "Banners accepted:"
+  },
+  "language": {
+    "message": "Language"
+  },
+  "auto": {
+    "message": "Automatic"
+  },
+  "adSpaces": {
+    "message": "Remove empty ad spaces"
+  },
+  "closed": {
+    "message": "Browsers don’t let extensions work here. The same goes for the new tab page, settings and the extension store. If a cookie banner appears here, answer it yourself once."
+  },
+  "newTabNote": {
+    "message": "The browser doesn’t let any extension work on the new tab page. If a cookie banner appears there, answer it yourself once. On ordinary sites Cookies OK does it for you."
+  }
+}

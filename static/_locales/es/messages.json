@@ -1,0 +1,38 @@
+{
+  "languageName": {
+    "message": "Español"
+  },
+  "description": {
+    "message": "Acepta los avisos de cookies y quita avisos de bloqueador y huecos de anuncios vacíos. Funciona en local, no envía nada."
+  },
+  "enabled": {
+    "message": "Aceptar automáticamente"
+  },
+  "siteOn": {
+    "message": "Activar en este sitio"
+  },
+  "unsupported": {
+    "message": "No disponible en esta página"
+  },
+  "reload": {
+    "message": "Recargar página"
+  },
+  "count": {
+    "message": "Avisos aceptados:"
+  },
+  "language": {
+    "message": "Idioma"
+  },
+  "auto": {
+    "message": "Automático"
+  },
+  "adSpaces": {
+    "message": "Quitar espacios publicitarios vacíos"
+  },
+  "closed": {
+    "message": "El navegador no permite que las extensiones funcionen aquí. Lo mismo ocurre en la página de nueva pestaña, la configuración y la tienda de extensiones. Si aparece un aviso de cookies, respóndelo tú una vez."
+  },
+  "newTabNote": {
+    "message": "El navegador no permite que ninguna extensión funcione en la página de nueva pestaña. Si aparece allí un aviso de cookies, respóndelo tú una vez. En los sitios normales, Cookies OK lo hace por ti."
+  }
+}

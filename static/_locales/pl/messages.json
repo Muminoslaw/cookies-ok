@@ -1,0 +1,38 @@
+{
+  "languageName": {
+    "message": "Polski"
+  },
+  "description": {
+    "message": "Sama akceptuje cookies, usuwa okna o blokadzie reklam i puste miejsca po reklamach. Działa lokalnie, niczego nie wysyła."
+  },
+  "enabled": {
+    "message": "Akceptuj automatycznie"
+  },
+  "siteOn": {
+    "message": "Działaj na tej stronie"
+  },
+  "unsupported": {
+    "message": "Na tej stronie wtyczka nie działa"
+  },
+  "reload": {
+    "message": "Odśwież stronę"
+  },
+  "count": {
+    "message": "Zaakceptowane banery:"
+  },
+  "language": {
+    "message": "Język"
+  },
+  "auto": {
+    "message": "Automatycznie"
+  },
+  "adSpaces": {
+    "message": "Usuwaj puste miejsca po reklamach"
+  },
+  "closed": {
+    "message": "Przeglądarka nie pozwala tu działać wtyczkom. Tak samo jest na karcie startowej, w ustawieniach i w sklepie z wtyczkami. Jeśli pojawi się tu baner cookies, kliknij go raz samodzielnie."
+  },
+  "newTabNote": {
+    "message": "Przeglądarka nie pozwala żadnej wtyczce działać na karcie startowej („Nowa karta”). Jeśli pojawi się tam baner cookies, kliknij go raz samodzielnie. Na zwykłych stronach Cookies OK zrobi to za Ciebie."
+  }
+}
