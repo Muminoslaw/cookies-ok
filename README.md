@@ -4,6 +4,8 @@
 
 Browser extension for Edge and Chrome that accepts cookie banners for you, blocks many "turn off your ad blocker" windows and removes empty ad boxes. It does not block ads. Everything runs on your computer; no data is collected or sent.
 
+▶ **[Watch the video](https://github.com/Muminoslaw/cookies-ok/releases/download/videos-v1/cookies-ok-en.mp4)** (MP4 download)
+
 **Good to know:** it usually accepts *all* cookies, including advertising and tracking ones. If you would rather refuse them, this is not the right extension for you.
 
 ### [⬇ Download cookies-ok.zip](https://github.com/Muminoslaw/cookies-ok/releases/latest/download/cookies-ok.zip)
@@ -36,6 +38,8 @@ There are no automatic updates. Download the new ZIP, extract it, copy the conte
 
 Wtyczka do Edge i Chrome, która sama akceptuje banery cookies, blokuje wiele okien „wyłącz blokadę reklam” i usuwa puste miejsca po reklamach. Samych reklam nie blokuje. Wszystko dzieje się na Twoim komputerze; wtyczka nie zbiera ani nie wysyła danych.
 
+▶ **[Obejrzyj film](https://github.com/Muminoslaw/cookies-ok/releases/download/videos-v1/cookies-ok-pl.mp4)** (plik MP4 do pobrania)
+
 **Warto wiedzieć:** zwykle akceptuje *wszystkie* pliki cookie, także reklamowe i śledzące. Jeśli wolisz je odrzucać, nie jest dla Ciebie.
 
 ### [⬇ Pobierz cookies-ok.zip](https://github.com/Muminoslaw/cookies-ok/releases/latest/download/cookies-ok.zip)
@@ -61,6 +65,8 @@ Komunikat „Brak pliku manifestu lub nie można go odczytać” oznacza, że ws
 ## Deutsch
 
 Erweiterung für Edge und Chrome, die Cookie-Banner automatisch akzeptiert, viele „Werbeblocker ausschalten“-Fenster blockiert und leere Werbeflächen entfernt. Werbung selbst blockiert sie nicht. Alles läuft auf deinem Computer; es werden keine Daten gesammelt oder gesendet.
+
+▶ **[Video ansehen](https://github.com/Muminoslaw/cookies-ok/releases/download/videos-v1/cookies-ok-de.mp4)** (MP4-Download)
 
 **Gut zu wissen:** Sie akzeptiert meist *alle* Cookies, auch für Werbung und Tracking. Wenn du sie lieber ablehnst, ist sie nicht die richtige für dich.
 
