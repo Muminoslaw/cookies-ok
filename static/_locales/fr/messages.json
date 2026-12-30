@@ -1,0 +1,38 @@
+{
+  "languageName": {
+    "message": "Français"
+  },
+  "description": {
+    "message": "Accepte les bandeaux cookies et retire alertes anti-bloqueur et espaces pub vides. Fonctionne en local, n'envoie rien."
+  },
+  "enabled": {
+    "message": "Accepter automatiquement"
+  },
+  "siteOn": {
+    "message": "Activer sur ce site"
+  },
+  "unsupported": {
+    "message": "Non disponible sur cette page"
+  },
+  "reload": {
+    "message": "Recharger la page"
+  },
+  "count": {
+    "message": "Bannières acceptées :"
+  },
+  "language": {
+    "message": "Langue"
+  },
+  "auto": {
+    "message": "Automatique"
+  },
+  "adSpaces": {
+    "message": "Supprimer les espaces publicitaires vides"
+  },
+  "closed": {
+    "message": "Le navigateur n’autorise pas les extensions ici. C’est aussi le cas de la page Nouvel onglet, des paramètres et de la boutique d’extensions. Si un bandeau cookies apparaît ici, répondez-y une fois vous-même."
+  },
+  "newTabNote": {
+    "message": "Le navigateur n’autorise aucune extension sur la page Nouvel onglet. Si un bandeau cookies y apparaît, répondez-y une fois vous-même. Sur les sites ordinaires, Cookies OK s’en charge pour vous."
+  }
+}

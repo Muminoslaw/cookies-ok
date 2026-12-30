@@ -1,0 +1,5 @@
+/* Tells src/content.js that these styles have reached the page */
+:root { --cookies-ok-styles: 1; }
+/* Google's "please turn off your ad blocker" window, where its script had to stay allowed */
+.fc-ab-root { display: none !important; }
+body:has(> .fc-ab-root) { overflow: auto !important; }

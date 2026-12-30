@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cookies OK</title>
+<style>
+:root { color-scheme: light dark; }
+body { width: 270px; margin: 0; padding: 14px 16px; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+h1 { font-size: 16px; margin: 0 0 10px; }
+label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; cursor: pointer; }
+input { width: 18px; height: 18px; accent-color: #2e7d32; flex: none; }
+#site { display: block; font-size: 12px; opacity: .7; overflow-wrap: anywhere; }
+select { font: inherit; padding: 3px; }
+p { margin: 10px 0 0; font-size: 12px; opacity: .8; }
+button { width: 100%; margin-top: 8px; padding: 7px; font: inherit; cursor: pointer; }
+#closed { margin: 0 0 6px; padding: 9px 11px; border-radius: 6px; font-size: 13px; opacity: 1; background: light-dark(#fff1dc, #4a3418); }
+</style>
+</head>
+<body>
+<h1 id="name"></h1>
+<p id="closed" hidden data-i18n="closed"></p>
+<label><span data-i18n="enabled"></span> <input type="checkbox" id="enabled"></label>
+<label><span data-i18n="adSpaces"></span> <input type="checkbox" id="adSpaces"></label>
+<label><span><span data-i18n="siteOn"></span> <span id="site"></span></span> <input type="checkbox" id="siteOn"></label>
+<button id="reload" hidden data-i18n="reload"></button>
+<label><span data-i18n="language"></span> <select id="language"></select></label>
+<p><span data-i18n="count"></span> <b id="count">0</b></p>
+<script src="popup.js"></script>
+</body>
+</html>

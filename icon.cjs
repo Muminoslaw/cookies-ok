@@ -1,0 +1,4 @@
+const {chromium}=require('/opt/node22/lib/node_modules/playwright');
+(async()=>{const b=await chromium.launch();for(const s of [16,48,128]){const p=await b.newPage({viewport:{width:s,height:s}});
+await p.setContent(`<body style="margin:0"><svg width="${s}" height="${s}" viewBox="${s === 128 ? '-21.3 -21.3 170.6 170.6' : '0 0 128 128'}" style="display:block"><circle cx="64" cy="64" r="60" fill="#d99a4e"/><circle cx="64" cy="64" r="60" fill="none" stroke="#a86a28" stroke-width="6"/><g fill="#6b3d14"><circle cx="38" cy="36" r="9"/><circle cx="84" cy="28" r="8"/><circle cx="26" cy="74" r="8"/><circle cx="102" cy="62" r="7"/><circle cx="58" cy="106" r="7"/></g><path d="M38 68l19 20 36-42" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+await p.screenshot({path:`${__dirname}/static/icon${s}.png`,omitBackground:true})}await b.close()})()

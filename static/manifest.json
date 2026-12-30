@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Cookies OK",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "version": "1.3.6",
+  "minimum_chrome_version": "111",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_start", "all_frames": true }
+  ],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "permissions": ["scripting", "storage", "declarativeNetRequestWithHostAccess"],
+  "declarative_net_request": { "rule_resources": [{ "id": "blocked", "enabled": true, "path": "blocked.json" }] },
+  "action": { "default_title": "Cookies OK", "default_popup": "popup.html", "default_icon": { "16": "icon16.png", "48": "icon48.png" } }
+}

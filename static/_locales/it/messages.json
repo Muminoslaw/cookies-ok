@@ -1,0 +1,38 @@
+{
+  "languageName": {
+    "message": "Italiano"
+  },
+  "description": {
+    "message": "Accetta i banner dei cookie e toglie avvisi anti-adblock e spazi pubblicitari vuoti. Funziona in locale, non invia nulla."
+  },
+  "enabled": {
+    "message": "Accetta automaticamente"
+  },
+  "siteOn": {
+    "message": "Attiva su questo sito"
+  },
+  "unsupported": {
+    "message": "Non disponibile in questa pagina"
+  },
+  "reload": {
+    "message": "Ricarica pagina"
+  },
+  "count": {
+    "message": "Banner accettati:"
+  },
+  "language": {
+    "message": "Lingua"
+  },
+  "auto": {
+    "message": "Automatica"
+  },
+  "adSpaces": {
+    "message": "Rimuovi gli spazi pubblicitari vuoti"
+  },
+  "closed": {
+    "message": "Il browser non permette alle estensioni di funzionare qui. Lo stesso vale per la pagina Nuova scheda, le impostazioni e lo store delle estensioni. Se qui appare un banner dei cookie, rispondi tu una volta."
+  },
+  "newTabNote": {
+    "message": "Il browser non permette a nessuna estensione di funzionare nella pagina Nuova scheda. Se lì appare un banner dei cookie, rispondi tu una volta. Sui siti normali ci pensa Cookies OK."
+  }
+}

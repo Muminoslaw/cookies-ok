@@ -1,0 +1,4 @@
+/* Reserved ad spaces with nothing in them, collapsed before the page draws. src/ads.js handles the rest. */
+ad-placeholder:not(:has(iframe, img, video, a)),
+[id^="div-gpt-ad"]:empty,
+ins.adsbygoogle:empty { display: none !important; }

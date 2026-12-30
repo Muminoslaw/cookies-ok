@@ -1,0 +1,38 @@
+{
+  "languageName": {
+    "message": "Deutsch"
+  },
+  "description": {
+    "message": "Akzeptiert Cookie-Banner automatisch, entfernt Adblocker-Hinweise und leere Werbeflächen. Arbeitet lokal, sendet nichts."
+  },
+  "enabled": {
+    "message": "Automatisch akzeptieren"
+  },
+  "siteOn": {
+    "message": "Auf dieser Website aktiv"
+  },
+  "unsupported": {
+    "message": "Auf dieser Seite nicht verfügbar"
+  },
+  "reload": {
+    "message": "Seite neu laden"
+  },
+  "count": {
+    "message": "Akzeptierte Banner:"
+  },
+  "language": {
+    "message": "Sprache"
+  },
+  "auto": {
+    "message": "Automatisch"
+  },
+  "adSpaces": {
+    "message": "Leere Werbeflächen entfernen"
+  },
+  "closed": {
+    "message": "Der Browser lässt hier keine Erweiterungen zu. Das gilt auch für die Seite „Neuer Tab“, die Einstellungen und den Erweiterungs-Store. Erscheint hier ein Cookie-Banner, beantworte ihn einmal selbst."
+  },
+  "newTabNote": {
+    "message": "Der Browser lässt auf der Seite „Neuer Tab“ keine Erweiterung zu. Erscheint dort ein Cookie-Banner, beantworte ihn einmal selbst. Auf normalen Websites erledigt das Cookies OK für dich."
+  }
+}
