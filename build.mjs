@@ -32,8 +32,15 @@ css.walkRules((rule) => {
   left += rule.selectors.length - keep.length;
   keep.length ? (rule.selectors = keep) : rule.remove();
 });
-fs.writeFileSync(`${out}/hide.css`, `${css.toString()}\n${fs.readFileSync('src/extra.css', 'utf8')}`);
-fs.copyFileSync('src/ads.css', `${out}/ads.css`);
+// None of it applies on sign-in pages (src/careful.js). ":where" keeps the weight of the selectors as it was.
+const unlessFree = (sheet) => {
+  sheet.walkRules((rule) => {
+    if (rule.selector !== ':root') rule.selectors = rule.selectors.map((s) => (/^(html|:root)\b/.test(s) ? s.replace(/^(html|:root)/, '$1:where(:not([c-ok]))') : `:where(:root:not([c-ok])) ${s}`));
+  });
+  return sheet.toString();
+};
+fs.writeFileSync(`${out}/hide.css`, unlessFree(postcss.parse(`${css.toString()}\n${fs.readFileSync('src/extra.css', 'utf8')}`)));
+fs.writeFileSync(`${out}/ads.css`, unlessFree(postcss.parse(fs.readFileSync('src/ads.css', 'utf8'))));
 // The per-site styles often hide every window of a site ('.modal', '.popup'), its sign-in window included. Those with a
 // sign-in form stay visible. %SIGN_IN% is filled in by the background script, to keep the file small.
 const HIDES = /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])|(?:left|top|height|width)\s*:\s*(?:-\d{3,}|0(?![.\d]))|clip/i;
