@@ -2,18 +2,54 @@ import { HideMethod } from './rules';
 import { Config } from './types';
 
 // get or create a style container for CSS overrides
-export function getStyleElement(styleOverrideElementId = 'autoconsent-css-rules'): HTMLStyleElement {
-    const styleSelector = `style#${styleOverrideElementId}`;
-    const existingElement = document.querySelector(styleSelector);
+// Changed for Cookies OK: the styles are not put into the page as a <style> element. Pages keep their own styles there, and some
+// (React hydrating the whole document, code that writes to document.styleSheets[0]) lose their layout when a stranger appears
+// in or disappears from <head>. An adopted sheet hides the same things without touching the page's elements.
+export type StyleHolder = { textContent: string | null; remove(): void };
+class AdoptedStyle implements StyleHolder {
+    private sheet = new CSSStyleSheet();
+    private text = '';
+    get textContent() {
+        return this.text;
+    }
+    set textContent(text: string) {
+        this.text = text;
+        this.sheet.replaceSync(text);
+        // the page may have replaced the list meanwhile
+        if (!document.adoptedStyleSheets.includes(this.sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.sheet];
+    }
+    remove() {
+        this.text = '';
+        if (document.adoptedStyleSheets.includes(this.sheet)) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== this.sheet);
+    }
+}
+const adopted = new Map<string, StyleHolder>();
+const canAdopt = (() => {
+    try {
+        // Firefox doesn't let extensions do this
+        const before = document.adoptedStyleSheets;
+        document.adoptedStyleSheets = [...before, new CSSStyleSheet()];
+        document.adoptedStyleSheets = before.filter(() => true);
+        return true;
+    } catch {
+        return false;
+    }
+})();
+
+export function getStyleElement(styleOverrideElementId = 'autoconsent-css-rules'): StyleHolder {
+    if (canAdopt) {
+        if (!adopted.has(styleOverrideElementId)) adopted.set(styleOverrideElementId, new AdoptedStyle());
+        return adopted.get(styleOverrideElementId)!;
+    }
+    const existingElement = document.querySelector(`style#${styleOverrideElementId}`);
     if (existingElement && existingElement instanceof HTMLStyleElement) {
         return existingElement;
-    } else {
-        const parent = document.head || document.getElementsByTagName('head')[0] || document.documentElement;
-        const css = document.createElement('style');
-        css.id = styleOverrideElementId;
-        parent.appendChild(css);
-        return css;
     }
+    const parent = document.head || document.getElementsByTagName('head')[0] || document.documentElement;
+    const css = document.createElement('style');
+    css.id = styleOverrideElementId;
+    parent.appendChild(css);
+    return css;
 }
 
 export function getHidingStyle(method: HideMethod) {
@@ -22,19 +58,16 @@ export function getHidingStyle(method: HideMethod) {
 }
 
 // hide elements with a CSS rule
-export function hideElements(styleEl: HTMLStyleElement, selector: string, method: HideMethod = 'display'): boolean {
+export function hideElements(styleEl: StyleHolder, selector: string, method: HideMethod = 'display'): boolean {
     const rule = `${selector} { ${getHidingStyle(method)} } `;
 
-    if (styleEl instanceof HTMLStyleElement) {
-        styleEl.textContent += rule;
-        return selector.length > 0;
-    }
-    return false;
+    styleEl.textContent += rule;
+    return selector.length > 0;
 }
 
 // append a stylesheet rule once; marker is used to avoid duplicate inserts on re-runs
-export function appendStylesheetRule(styleEl: HTMLStyleElement, cssRule: string, marker?: string): boolean {
-    if (!(styleEl instanceof HTMLStyleElement) || cssRule.length === 0) {
+export function appendStylesheetRule(styleEl: StyleHolder, cssRule: string, marker?: string): boolean {
+    if (cssRule.length === 0) {
         return false;
     }
     const markerComment = marker ? `/* autoconsent:${marker} */` : '';
