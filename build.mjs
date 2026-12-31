@@ -34,13 +34,31 @@ css.walkRules((rule) => {
 });
 fs.writeFileSync(`${out}/hide.css`, `${css.toString()}\n${fs.readFileSync('src/extra.css', 'utf8')}`);
 fs.copyFileSync('src/ads.css', `${out}/ads.css`);
+// The per-site styles often hide every window of a site ('.modal', '.popup'), its sign-in window included. Those with a
+// sign-in form stay visible. %SIGN_IN% is filled in by the background script, to keep the file small.
+const HIDES = /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])|(?:left|top|height|width)\s*:\s*(?:-\d{3,}|0(?![.\d]))|clip/i;
+let broken = 0;
+function spareSignIn(text) {
+  let sheet;
+  try {
+    sheet = postcss.parse(text);
+  } catch {
+    broken++;
+    return text; // a few source rules have a stray brace; browsers cope with it
+  }
+  sheet.walkRules((rule) => {
+    if (!rule.nodes.some((d) => d.type === 'decl' && HIDES.test(`${d.prop}:${d.value}`))) return;
+    rule.selectors = rule.selectors.map((s) => (/::|:(before|after)$|%$|^(from|to|html|body)$/.test(s) ? s : `${s}:not(:has(%SIGN_IN%))`));
+  });
+  return sheet.toString();
+}
 const siteCss = {};
 for (const [host, r] of Object.entries(siteRules)) {
   const text = [r.s, r.c === undefined ? '' : commons[r.c]].filter(Boolean).join(' ');
-  if (text) siteCss[host] = text;
+  if (text) siteCss[host] = spareSignIn(text);
 }
 fs.writeFileSync(`${out}/site-css.json`, JSON.stringify(siteCss));
-console.log(Object.keys(siteCss).length, 'site styles;', left, 'selectors left to the accepting rules');
+console.log(Object.keys(siteCss).length, 'site styles;', left, 'selectors left to the accepting rules;', broken, 'styles with stray braces');
 
 fs.cpSync('static', out, { recursive: true });
 fs.copyFileSync('vendor/LICENSE-autoconsent.txt', `${out}/LICENSE-autoconsent.txt`);
