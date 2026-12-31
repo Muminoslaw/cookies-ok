@@ -20,7 +20,7 @@ const page=(l,ads)=>{const t=L[l];return `<!doctype html><html lang="${l}"><meta
  <header>${t.site}</header><main>${ads?`<div class="ad ad-slot">${t.ad}</div>`:''}<h1>${t.head}</h1><div class="pic"></div><p>${t.p[0]}</p><p>${t.p[1]}</p></main>
  ${ads?'':`<div id="b"><p style="margin-top:0">${t.c}</p>${t.b.map(x=>`<button onclick="document.getElementById('b').remove()">${x}</button>`).join('')}</div>`}`};
 const srv=http.createServer((q,r)=>{const[,l,a]=q.url.split('/');r.setHeader('content-type','text/html;charset=utf-8');r.end(L[l]?page(l,a==='ads'):'')}).listen(8150);
-const icon=`data:image/svg+xml,${encodeURIComponent(fs.readFileSync(path.join(__dirname,'../icon.cjs'),'utf8').match(/<circle[\s\S]*?(?=<\/svg>)/)[0].replace(/^/,'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">')+'</svg>')}`;
+const icon=`data:image/svg+xml,${encodeURIComponent(fs.readFileSync(path.join(__dirname,'../icon.cjs'),'utf8').match(/<circle[\s\S]*?(?=<\/svg>)/)[0].replace(/\$\{off\?'[^']*':'([^']*)'\}/g,'$1').replace(/^/,'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">')+'</svg>')}`;
 const base='<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:#fff6ea;color:#33200f;font-family:Inter,sans-serif}';
 const brand=`<div style="display:flex;align-items:center;gap:16px;font-weight:700;font-size:30px"><img src="${icon}" width="60">Cookies OK</div>`;
 (async()=>{
@@ -34,8 +34,8 @@ const shot=async(ctx,url,wait)=>{const p=await ctx.newPage();await p.goto(url);a
 const out=async(name,w,h,html)=>{const p=await plain.newPage({viewport:{width:w,height:h}});await p.setContent(html);await p.waitForTimeout(150);await p.screenshot({path:path.join(OUT,name)});await p.close()};
 const win=(img,label,on)=>`<div style="width:550px"><div style="font-weight:700;font-size:22px;margin-bottom:12px;color:${on?'#2e7d32':'#8a5a2b'}">${label}</div><div style="border:3px solid #33200f;border-radius:14px;overflow:hidden;background:#33200f"><div style="height:26px;display:flex;gap:7px;align-items:center;padding-left:12px">${'<i style="width:10px;height:10px;border-radius:5px;background:#fff6ea88"></i>'.repeat(3)}</div><img src="${img}" style="display:block;width:100%"></div></div>`;
 const pair=(l,h,a,b)=>`${base}</style><div style="padding:36px 70px">${brand}<h1 style="font-size:43px;letter-spacing:-1px;line-height:1.15;margin:22px 0 26px;white-space:nowrap">${h}</h1><div style="display:flex;justify-content:space-between">${win(a,L[l].w,0)}${win(b,L[l].o,1)}</div></div>`;
-for(const l of Object.keys(L)){const t=L[l],u=`http://news-${l}.example:8150/${l}/`;
- const [[a,la],[b,lb],[c,lc],[d,ld]]=await Promise.all([shot(pc,u.replace(`news-${l}.example`,'127.0.0.1'),300),shot(ext,u,5000),shot(pc,u.replace(`news-${l}.example`,'127.0.0.1')+'ads',300),shot(ext,u+'ads',3000)]);
+const shots={};await Promise.all(Object.keys(L).map(async l=>{const u=`http://news-${l}.example:8150/${l}/`;shots[l]=await Promise.all([shot(pc,u.replace(`news-${l}.example`,'127.0.0.1'),300),shot(ext,u,5000),shot(pc,u.replace(`news-${l}.example`,'127.0.0.1')+'ads',300),shot(ext,u+'ads',3000)])}));
+for(const l of Object.keys(L)){const t=L[l],[[a,la],[b,lb],[c,lc],[d,ld]]=shots[l];
  console.log(l,'banner',la[0],'->',lb[0],'ad height',lc[1],'->',ld[1]);
  await out(`${l}-1-main.png`,1280,800,pair(l,t.h1,a,b));await out(`${l}-2-ad-spaces.png`,1280,800,pair(l,t.h2,c,d));
  const p=await ext.newPage();await p.setViewportSize({width:302,height:300});await p.addInitScript(()=>{chrome.tabs.query=async()=>[{id:1,url:'https://news.example/'}];chrome.scripting.executeScript=async()=>[]});
