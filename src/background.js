@@ -1,6 +1,7 @@
 import { snippets } from '../vendor/autoconsent-lib/eval-snippets';
 import { DEFAULTS, isOff, siteOf } from './settings';
 import { SIGN_IN_FIELDS } from './signin';
+import { SIGN_IN_FILTERS } from './careful';
 
 const load = (file) => fetch(chrome.runtime.getURL(file)).then((r) => r.json());
 const rulesReady = load('rules.json');
@@ -13,9 +14,15 @@ async function applySettings() {
   const old = await chrome.declarativeNetRequest.getDynamicRules();
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: old.map((r) => r.id),
-    addRules: offSites.length
-      ? [{ id: 1, priority: 10, action: { type: 'allowAllRequests' }, condition: { requestDomains: offSites, resourceTypes: ['main_frame'] } }]
-      : [],
+    addRules: [
+      // A sign-in page may wait for its consent script, so nothing is blocked there.
+      ...SIGN_IN_FILTERS.map((urlFilter, i) => ({
+        id: 10 + i, priority: 10, action: { type: 'allowAllRequests' }, condition: { urlFilter, isUrlFilterCaseSensitive: false, resourceTypes: ['main_frame', 'sub_frame'] },
+      })),
+      ...(offSites.length
+        ? [{ id: 1, priority: 10, action: { type: 'allowAllRequests' }, condition: { requestDomains: offSites, resourceTypes: ['main_frame'] } }]
+        : []),
+    ],
   });
   const registered = await chrome.scripting.getRegisteredContentScripts({ ids: ['hide'] });
   if (registered.length) await chrome.scripting.unregisterContentScripts({ ids: ['hide'] });
@@ -77,17 +84,26 @@ chrome.storage.onChanged.addListener((changes) => {
   if (changes.enabled || changes.offSites) showStateEverywhere().catch(() => {});
 });
 
+async function siteStyles(site) {
+  const siteCss = await siteCssReady;
+  const parts = site.split('.');
+  return parts.slice(0, -1).map((_, i) => siteCss[parts.slice(i).join('.')]).filter(Boolean).map((css) => css.replaceAll('%SIGN_IN%', SIGN_IN_FIELDS));
+}
+
 async function styleFrame(site, sender, styled, adSpaces) {
   const target = { tabId: sender.tab.id, frameIds: [sender.frameId] };
   const main = sender.frameId === 0;
   // A page normally gets these before it draws. One that loaded while the extension was starting may have missed them.
   if (!styled) await chrome.scripting.insertCSS({ target, files: main && adSpaces ? ['hide.css', 'ads.css'] : ['hide.css'], origin: 'USER' });
-  const siteCss = await siteCssReady;
-  const parts = site.split('.');
-  for (let i = 0; i < parts.length - 1; i++) {
-    const css = siteCss[parts.slice(i).join('.')];
-    if (css) await chrome.scripting.insertCSS({ target, css: css.replaceAll('%SIGN_IN%', SIGN_IN_FIELDS), origin: 'USER' });
-  }
+  for (const css of await siteStyles(site)) await chrome.scripting.insertCSS({ target, css, origin: 'USER' });
+}
+
+// The page turned out to have a sign-in form (see src/careful.js).
+async function unstyleFrame(sender) {
+  const site = siteOf(sender.tab.url || sender.url);
+  if (!site) return;
+  const target = { tabId: sender.tab.id, frameIds: [sender.frameId] };
+  for (const css of await siteStyles(site)) await chrome.scripting.removeCSS({ target, css, origin: 'USER' });
 }
 
 const CONFIG = {
@@ -122,10 +138,24 @@ async function init(msg, sender) {
   const { enabled, adSpaces, offSites } = await chrome.storage.local.get(DEFAULTS);
   const site = siteOf(sender.tab.url || sender.url);
   if (!enabled || !site || isOff(site, offSites) || isLooping(`${sender.tab.id} ${site}`)) return null;
-  styleFrame(site, sender, msg.styled, adSpaces).catch(() => {}); // the frame may already be gone
+  if (!msg.free) styleFrame(site, sender, msg.styled, adSpaces).catch(() => {}); // the frame may already be gone
   const rules = await rulesReady;
   const autoconsent = rules.filter((r) => matches(r, msg.url, sender.frameId === 0));
-  return { type: 'initResp', config: CONFIG, adSpaces, rules: { autoconsent } };
+  return { type: 'initResp', config: msg.free ? { ...CONFIG, enableCosmeticRules: false } : CONFIG, adSpaces, rules: { autoconsent } };
+}
+
+// Only once per tab and site, so that a page which is locked for another reason isn't loaded again and again.
+async function unblock(sender) {
+  const site = siteOf(sender.tab.url);
+  if (!site) return;
+  const tabId = sender.tab.id;
+  const rules = await chrome.declarativeNetRequest.getSessionRules();
+  if (rules.some(({ condition: c }) => c.tabIds?.includes(tabId) && c.requestDomains?.includes(site))) return;
+  const id = Math.max(0, ...rules.map((r) => r.id)) + 1;
+  await chrome.declarativeNetRequest.updateSessionRules({
+    addRules: [{ id, priority: 10, action: { type: 'allowAllRequests' }, condition: { tabIds: [tabId], requestDomains: [site], resourceTypes: ['main_frame'] } }],
+  });
+  await chrome.tabs.reload(tabId);
 }
 
 // Runs one of the bundled snippets in the page. Code sent in the message is ignored on purpose.
@@ -169,6 +199,14 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (sender.frameId === 0) showState(sender.tab).catch(() => {});
     init(msg, sender).then(reply, () => reply(null));
     return true;
+  }
+  if (msg.type === 'unblock') {
+    if (sender.frameId === 0) unblock(sender).catch(() => {});
+    return;
+  }
+  if (msg.type === 'free') {
+    unstyleFrame(sender).catch(() => {}); // the frame may already be gone
+    return;
   }
   if (msg.type === 'eval') {
     evaluate(msg, sender).then(reply, () => reply(null));
