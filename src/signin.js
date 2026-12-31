@@ -14,6 +14,10 @@ export const SIGN_IN_FIELDS = [
   'iframe[src*="oauth"]',
   'iframe[src*="//accounts."]',
   'a[href*="oauth"]',
+  // "I am not a robot" checks
+  'iframe[src*="captcha"]',
+  '[class*="captcha"]',
+  '.cf-turnstile',
 ].join(',');
 
 const TITLE = /^\s*(sign|log)[ -]?(in|on|up)\b|^\s*(create (an |your )?account|register)\b|^\s*(zaloguj|zarejestruj|logowanie|rejestracja|załóż konto)|^\s*(anmeld|einloggen|registrier|konto erstellen)|^\s*(iniciar? sesión|inicia sesión|crear cuenta|regístrate)|^\s*(se connecter|connexion|connectez-vous|créer un compte|s.inscrire)|^\s*(accedi|registrati|crea (un )?account)/i;

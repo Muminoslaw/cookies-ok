@@ -31,6 +31,28 @@ async function applySettings() {
   ]);
 }
 
+// The icon is grey where the extension is switched off: everywhere, or on the tab's site.
+const iconFor = (on) => ({ path: Object.fromEntries([16, 48, 128].map((s) => [s, `/icon${on ? '' : '-off'}${s}.png`])) });
+async function showState(tab) {
+  const { enabled, offSites } = await chrome.storage.local.get(DEFAULTS);
+  const site = siteOf(tab.url);
+  if (!site) return;
+  const on = enabled && !isOff(site, offSites);
+  await chrome.action.setIcon({ ...iconFor(on), tabId: tab.id });
+  if (!on) await chrome.action.setBadgeText({ text: '', tabId: tab.id });
+}
+async function showStateEverywhere() {
+  const { enabled } = await chrome.storage.local.get(DEFAULTS);
+  await chrome.action.setIcon(iconFor(enabled));
+  const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
+  await Promise.allSettled(tabs.map(showState)); // a tab may close meanwhile
+}
+showStateEverywhere().catch(() => {});
+// The browser forgets a tab's icon when the tab goes to another page.
+chrome.tabs.onUpdated.addListener((id, change, tab) => {
+  if (change.status === 'complete') showState(tab).catch(() => {});
+});
+
 let applying = Promise.resolve();
 function queueApply() {
   applying = applying.then(applySettings).catch((e) => console.error(e));
@@ -52,6 +74,7 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onStartup.addListener(queueApply);
 chrome.storage.onChanged.addListener((changes) => {
   if (changes.enabled || changes.adSpaces || changes.offSites) queueApply();
+  if (changes.enabled || changes.offSites) showStateEverywhere().catch(() => {});
 });
 
 async function styleFrame(site, sender, styled, adSpaces) {
@@ -143,6 +166,7 @@ async function done(sender) {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !sender.tab) return;
   if (msg.type === 'init') {
+    if (sender.frameId === 0) showState(sender.tab).catch(() => {});
     init(msg, sender).then(reply, () => reply(null));
     return true;
   }
