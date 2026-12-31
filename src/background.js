@@ -1,5 +1,6 @@
 import { snippets } from '../vendor/autoconsent-lib/eval-snippets';
 import { DEFAULTS, isOff, siteOf } from './settings';
+import { SIGN_IN_FIELDS } from './signin';
 
 const load = (file) => fetch(chrome.runtime.getURL(file)).then((r) => r.json());
 const rulesReady = load('rules.json');
@@ -62,7 +63,7 @@ async function styleFrame(site, sender, styled, adSpaces) {
   const parts = site.split('.');
   for (let i = 0; i < parts.length - 1; i++) {
     const css = siteCss[parts.slice(i).join('.')];
-    if (css) await chrome.scripting.insertCSS({ target, css, origin: 'USER' });
+    if (css) await chrome.scripting.insertCSS({ target, css: css.replaceAll('%SIGN_IN%', SIGN_IN_FIELDS), origin: 'USER' });
   }
 }
 
