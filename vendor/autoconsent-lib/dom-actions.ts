@@ -1,3 +1,4 @@
+import { press } from '../../src/focus';
 import { ElementSelector, HideMethod, VisibilityCheck } from './rules';
 import { DomActionsProvider } from './types';
 import { getStyleElement, hideElements, appendStylesheetRule, isElementVisible, waitFor } from './utils';
@@ -16,7 +17,7 @@ export class DomActions implements DomActionsProvider {
             return false;
         }
         this.autoconsentInstance.config.logs.rulesteps && console.log('[clickElement]', element);
-        element.click();
+        press(element);
         return true;
     }
 
@@ -27,12 +28,12 @@ export class DomActions implements DomActionsProvider {
         if (elements.length > 0) {
             if (all) {
                 for (const e of elements) {
-                    e.click();
+                    press(e);
                     // Let the page handle each click first: back-to-back clicks can overwrite each other's state updates.
                     await new Promise((resolve) => setTimeout(resolve, 0));
                 }
             } else {
-                elements[0].click();
+                press(elements[0]);
             }
         }
         return elements.length > 0;

@@ -155,6 +155,11 @@ export default class AutoConsent {
     }
 
     restoreFocus() {
+        // Cookies OK: the person may have started typing in another field meanwhile; never take the focus away from it.
+        const now = document.activeElement;
+        if (now && now !== document.body && now !== document.documentElement && now.matches('input,textarea,select,[contenteditable]')) {
+            this.focusedElement = undefined;
+        }
         if (this.focusedElement) {
             this.config.logs.lifecycle && console.log('restoring focus', this.focusedElement, location.href);
             try {
