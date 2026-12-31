@@ -1,6 +1,8 @@
 # Cookies OK w Microsoft Edge Add-ons: kroki dla Fafika
 
-**Opłata:** 0. **Konto:** istniejące konto Individual, to samo co dla SoundHop. **Sprawdzanie:** do 7 dni roboczych.
+**Opłata:** 0. **Konto:** istniejące konto Individual, to samo co dla SoundHop. **Sprawdzanie:** do 7 dni roboczych. Wtyczka jest darmowa, bez zakupów.
+
+W dokumentacji Edge nie ma pytania o status tradera przy wtyczce. Jeśli Partner Center o niego zapyta, odpowiada Peter.
 
 @BEFORE@
 ## Wysyłanie
