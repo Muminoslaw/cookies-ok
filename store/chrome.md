@@ -1,13 +1,14 @@
 # Cookies OK w Chrome Web Store: kroki dla Fafika
 
-**Opłata:** 5 USD, jednorazowo za konto (nie za wtyczkę), więc to samo konto wystarczy też dla SoundHop. **Sprawdzanie:** zwykle kilka dni, czasem kilka tygodni. Nowe konto i dostęp do wszystkich stron wydłużają je.
+**Opłata:** 5 USD, jednorazowo za konto (nie za wtyczkę), więc konto wystarczy na kilka darmowych wtyczek. **Sprawdzanie:** zwykle kilka dni, czasem kilka tygodni. Nowe konto i dostęp do wszystkich stron wydłużają je.
 
 @BEFORE@
 ## Konto (robi Peter osobiście)
 4. **Peter:** wybiera konto Google dla wydawcy. Adresu e-mail tego konta wydawcy nie da się później zmienić. Lepiej osobne konto niż prywatne.
 5. **Peter:** włącza na nim weryfikację dwuetapową. Bez niej Google nie pozwala publikować.
 6. **Peter:** na https://chrome.google.com/webstore/devconsole akceptuje umowę i zasady, płaci 5 USD kartą. Karty i haseł nie podaje Fafikowi ani w czacie.
-7. **Peter:** podaje nazwę wydawcy, potwierdza e-mail kontaktowy i sam składa oświadczenie **trader / non-trader**. Trader ma publicznie pokazane imię i nazwisko lub firmę, adres i telefon. Google nie rozstrzyga, kto jest kim. Przy darmowej wtyczce robionej prywatnie zwykle pasuje non-trader, ale link do wpłat PayPal warto wziąć pod uwagę.
+7. **Peter:** podaje nazwę wydawcy, potwierdza e-mail kontaktowy i sam składa oświadczenie **trader / non-trader**. Cookies OK jest i zostaje darmowe, bez zakupów i podatków od sprzedaży, więc samo w sobie przemawia za **non-trader**.
+   - **Uwaga:** Google zbiera to oświadczenie od wydawcy, nie od wtyczki. Jeśli płatny program trafi pod tego samego wydawcę i zostanie on traderem, jego dane (imię i nazwisko, adres, telefon) mogą być widoczne także przy Cookies OK. Płatny program wydaj więc pod osobnym wydawcą.
 
 ## Wysyłanie
 8. **Add new item** → wgraj `cookies-ok-store-@VERSION@.zip`. Nie używaj `cookies-ok.zip` z GitHuba: Google wymaga pliku manifestu na samym wierzchu paczki.
