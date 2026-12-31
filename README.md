@@ -106,14 +106,14 @@ Needs Node.js 22 or newer with npm, on any system. No other tools.
 
 JavaScript is bundled with esbuild and not minified.
 
-### Third-party parts, unmodified
-- `vendor/autoconsent-lib`, `vendor/rules.json`: DuckDuckGo autoconsent 19.6.0, MPL-2.0, from https://www.npmjs.com/package/@duckduckgo/autoconsent (its `lib` and `rules/rules.json`)
-- `vendor/isdcac`: rule data from "I still don't care about cookies" 1.1.9, GPL-3.0, https://github.com/OhMyGuus/I-Still-Dont-Care-About-Cookies
+### Third-party parts
+- `vendor/autoconsent-lib`, `vendor/rules.json`: DuckDuckGo autoconsent 19.6.0, MPL-2.0, from https://www.npmjs.com/package/@duckduckgo/autoconsent (its `lib` and `rules/rules.json`). Changed for Cookies OK in December 2026: `dom-actions.ts`, `utils.ts` and `web.ts`, still under MPL-2.0; the rest is unmodified.
+- `vendor/isdcac`: rule data from "I still don't care about cookies" 1.1.9, GPL-3.0, https://github.com/OhMyGuus/I-Still-Dont-Care-About-Cookies, unmodified
 
 Own code: `src/` and `static/`.
 
 ### Maintenance
 - Languages: `static/_locales/<code>/messages.json`; add the code to `LANGUAGES` in `src/texts.js` too.
-- New rules: `npm pack @duckduckgo/autoconsent`, replace the two vendor parts, raise the version in `static/manifest.json`, build.
+- New rules: `npm pack @duckduckgo/autoconsent`, replace the two vendor parts, repeat the changes in the three files named above, raise the version in `static/manifest.json`, build.
 - Tests: `test/t.cjs` and `test/ads.cjs` (Playwright), `test/firefox.py` (Selenium, real Firefox).
-- Store pictures: `store/images.cjs`. Privacy policy: `store/privacy.py`.
+- Store pictures: `store/images.cjs`. Store kits: `store/kit.sh`. Privacy policy: `store/privacy.py`.
