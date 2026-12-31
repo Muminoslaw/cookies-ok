@@ -14,6 +14,8 @@ const pages={
  'daf.nl':dlg('<h2>Inloggen</h2><input name="username" autocomplete="username"><button>Inloggen</button>','cc modal-backdrop'),
  'allegro.pl':`<div id="dialog-content">${dlg(`<h2>Zaloguj się</h2>${pass}<button>Zaloguj</button>`)}</div>`,
  'luna.amazon.com':dlg(`<h2>Sign in</h2>${pass}<button>Sign in</button>`,'ReactModal__Overlay'),
+ 'www.daf.nl':dlg('<div class="frc-captcha">Anti-Roboter-Verifizierung</div>','modal-backdrop'),
+ captcha:dlg('<div class="frc-captcha">Anti-Roboter-Verifizierung</div><p>Wir verwenden Cookies, siehe Datenschutzerklärung.</p><button>Akzeptieren</button>'),
  'win:oauth':dlg('<h2>MyShop wants to access your account</h2><p>This will share your name and email. We use cookies, see our Privacy Policy.</p><button>Accept</button><button>Cancel</button>'),
  'win:password':dlg(`<h2>Sign in</h2>${pass}<p>We use cookies to keep you signed in.</p><button>Accept and continue</button>`),
  'C_win:banner':dlg('<p>Wir verwenden Cookies für Analyse und Marketing.</p><button>Einstellungen</button><button>Alle akzeptieren</button>'),
