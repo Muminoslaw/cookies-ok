@@ -5,6 +5,7 @@ import { hasHeuristicPatterns } from '../vendor/autoconsent-lib/heuristic-classi
 import { watchForEmptyAds } from './ads';
 import { DEFAULTS, isOff, siteOf } from './settings';
 import { getStyleElement, hideElements, isElementVisible, isTopFrame } from '../vendor/autoconsent-lib/utils';
+import { isSignIn, mayPress } from './signin';
 
 // Never press buttons that buy or subscribe to something ("pay or accept" walls).
 const PAID = /abo\b|abonn|abonam|subscri|kauf|kup\b|buy|bezahl|zahlen|zapłać|pay\b|premium|[€$£]/i;
@@ -15,14 +16,14 @@ const ACCEPT_IT = /^accett[ao]( e (continua|chiudi|prosegui))?$|^accett[ao] (tut
 
 // The library's heuristic only refuses; this one picks the accepting button.
 function acceptButton(popup) {
-  const usable = popup.buttons.filter((b) => !PAID.test(b.text));
+  const usable = popup.buttons.filter((b) => !PAID.test(b.text) && mayPress(b, popup, ALL.test(b.text)));
   const accept = usable.filter((b) => b.regexClassification === 'accept' || ACCEPT_IT.test(b.text.trim()));
   return accept.find((b) => ALL.test(b.text)) || accept[0] || usable.find((b) => b.regexClassification === 'acknowledge');
 }
 
 AutoConsentHeuristicCMP.prototype.detectCmp = async function () {
   await new Promise((resolve) => setTimeout(resolve, 0));
-  this.popups = getPotentialPopups(100, true).filter((p) => acceptButton(p) && hasHeuristicPatterns(p.text.trim(), 'popup'));
+  this.popups = getPotentialPopups(100, true).filter((p) => acceptButton(p) && hasHeuristicPatterns(p.text.trim(), 'popup') && !isSignIn(p));
   this.name = 'HEURISTIC-ACCEPT';
   return this.popups.length > 0;
 };
@@ -104,7 +105,7 @@ const uncloak = new Set();
 function cloakBanners() {
   for (const popup of getPotentialPopups(15, true)) {
     const el = popup.element;
-    if (cloaked.has(el) || el === document.body || !acceptButton(popup) || !hasHeuristicPatterns(popup.text.trim(), 'popup')) continue;
+    if (cloaked.has(el) || el === document.body || !acceptButton(popup) || !hasHeuristicPatterns(popup.text.trim(), 'popup') || isSignIn(popup)) continue;
     cloaked.add(el);
     const before = [el.style.getPropertyValue('opacity'), el.style.getPropertyPriority('opacity')];
     el.style.setProperty('opacity', '0', 'important');
