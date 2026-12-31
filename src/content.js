@@ -152,7 +152,7 @@ function watchForBanners() {
 // The library hides the banners it knows only after the background script has sent the rules, which takes a while
 // when the browser has just started. Hide them until then, in the same style element: the library removes it itself.
 let answered = false;
-const showKnownBanners = () => document.querySelector('style#autoconsent-prehide')?.remove();
+const showKnownBanners = () => getStyleElement('autoconsent-prehide').remove();
 function hideKnownBanners() {
   const selectors = __EARLY_HIDDEN__[isTopFrame() ? 'main' : 'frame'];
   if (!selectors) return;
