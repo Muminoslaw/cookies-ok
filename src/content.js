@@ -6,6 +6,8 @@ import { watchForEmptyAds } from './ads';
 import { DEFAULTS, isOff, siteOf } from './settings';
 import { getStyleElement, hideElements, isElementVisible, isTopFrame } from '../vendor/autoconsent-lib/utils';
 import { isSignIn, mayPress } from './signin';
+import { checkForSignIn, isFree, onFree, watchForSignIn } from './careful';
+import { isTyping, watchTyping } from './focus';
 
 // Never press buttons that buy or subscribe to something ("pay or accept" walls).
 const PAID = /abo\b|abonn|abonam|subscri|kauf|kup\b|buy|bezahl|zahlen|zapłać|pay\b|premium|[€$£]/i;
@@ -31,6 +33,7 @@ AutoConsentHeuristicCMP.prototype.detectCmp = async function () {
 AutoConsentHeuristicCMP.prototype.optIn = async function () {
   const { element } = acceptButton(this.popups[0]);
   for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt && isTyping()) return false;
     await this.clickElement(element);
     await this.wait(700);
     if (!element.isConnected || !isElementVisible(element)) return true;
@@ -83,6 +86,7 @@ class Accepter extends AutoConsent {
   async repeatIfStillOpen(cmp) {
     for (let attempt = 0; attempt < 2; attempt++) {
       await this.domActions.wait(1200);
+      if (isTyping()) return;
       if (!(await cmp.detectPopup().catch(() => false))) return;
       await cmp.optIn().catch(() => false);
     }
@@ -103,6 +107,8 @@ const cloaked = new WeakSet();
 const uncloak = new Set();
 
 function cloakBanners() {
+  checkForSignIn();
+  if (isFree()) return;
   for (const popup of getPotentialPopups(15, true)) {
     const el = popup.element;
     if (cloaked.has(el) || el === document.body || !acceptButton(popup) || !hasHeuristicPatterns(popup.text.trim(), 'popup') || isSignIn(popup)) continue;
@@ -124,6 +130,7 @@ function watchForBanners() {
   const look = () => {
     clearTimeout(timer);
     timer = 0;
+    document.body?.getBoundingClientRect(); // the browser's own work on the page's styles doesn't count as ours
     const start = performance.now();
     if (document.body) cloakBanners();
     const end = performance.now();
@@ -137,6 +144,8 @@ function watchForBanners() {
     else timer = setTimeout(look, wait);
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
+  // From here on banners stay visible until they are answered.
+  onFree(() => [...uncloak].forEach((show) => show()));
   const stop = () => {
     observer.disconnect();
     clearTimeout(timer);
@@ -185,11 +194,11 @@ const hasStyles = () => getComputedStyle(document.documentElement).getPropertyVa
 const send = async (msg) => {
   if (!WANTED.has(msg.type)) return;
   try {
-    const answer = await chrome.runtime.sendMessage(msg.type === 'init' ? { ...msg, styled: hasStyles() } : msg);
+    const answer = await chrome.runtime.sendMessage(msg.type === 'init' ? { ...msg, styled: hasStyles(), free: isFree() } : msg);
     if (answer?.type === 'initResp' && isTopFrame()) {
       onReady(() => {
         if (!document.body) return;
-        if (answer.adSpaces) watchForEmptyAds();
+        if (answer.adSpaces && !isFree()) watchForEmptyAds();
         for (const delay of [2500, 6000]) setTimeout(unlockScrolling, delay);
       });
     }
@@ -211,6 +220,8 @@ if (!globalThis.cookiesOkRunning?.()) {
       return false;
     }
   };
+  watchTyping();
+  watchForSignIn();
   // Both start before the settings are known, so that not even the first frames show a banner. Undone at once if it's off here.
   hideKnownBanners();
   if (isTopFrame()) {
@@ -223,4 +234,11 @@ if (!globalThis.cookiesOkRunning?.()) {
     });
   }
   consent = new Accepter(send);
+  // A banner that was hidden until now can be seen, so it can be answered, which unlocks the page.
+  const wasFree = isFree();
+  onFree(() => {
+    if (wasFree) return;
+    chrome.runtime.sendMessage({ type: 'free' }).catch(() => {});
+    onReady(() => setTimeout(() => answered && consent.tryByText(), 300));
+  });
 }
