@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import postcss from 'postcss';
 import { rules as siteRules, commons } from './vendor/isdcac/rules.js';
 const out = 'dist/cookies-ok';
@@ -93,4 +94,13 @@ for (const [outdir, adSpaces] of [[out, 'true'], [firefox, 'false']]) {
     bundle: true, format: 'iife', target: 'es2022', outdir, legalComments: 'inline', charset: 'utf8',
   });
 }
+// Lets a copy loaded from a folder see that a new version has been copied completely (src/update.js).
+// Pictures only have to be there: file storage may add information about their origin to them, which changes the checksum.
+const files = Object.fromEntries(
+  fs.readdirSync(out, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => {
+    const file = `${f.parentPath}/${f.name}`;
+    return [file.slice(out.length + 1), file.endsWith('.png') ? '' : createHash('sha256').update(fs.readFileSync(file)).digest('hex')];
+  }).sort(([a], [b]) => (a < b ? -1 : 1)),
+);
+fs.writeFileSync(`${out}/files.json`, `${JSON.stringify({ version: manifest.version, files }, null, 1)}\n`);
 console.log(rules.length, 'rules', json.length, 'bytes');
