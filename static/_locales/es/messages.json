@@ -34,5 +34,14 @@
   },
   "newTabNote": {
     "message": "El navegador no permite que ninguna extensión funcione en la página de nueva pestaña. Si aparece allí un aviso de cookies, respóndelo tú una vez. En los sitios normales, Cookies OK lo hace por ti."
+  },
+  "madeBy": {
+    "message": "Hecho por"
+  },
+  "madeByAnd": {
+    "message": "y"
+  },
+  "coffee": {
+    "message": "Invitar a un café (PayPal)"
   }
 }
