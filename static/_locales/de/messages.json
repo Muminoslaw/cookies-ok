@@ -34,5 +34,14 @@
   },
   "newTabNote": {
     "message": "Der Browser lässt auf der Seite „Neuer Tab“ keine Erweiterung zu. Erscheint dort ein Cookie-Banner, beantworte ihn einmal selbst. Auf normalen Websites erledigt das Cookies OK für dich."
+  },
+  "madeBy": {
+    "message": "Erstellt von"
+  },
+  "madeByAnd": {
+    "message": "und"
+  },
+  "coffee": {
+    "message": "Kaffee spendieren (PayPal)"
   }
 }
