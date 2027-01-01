@@ -26,7 +26,7 @@ try:
     print('ad spaces off by default, slot visible:', ad('slot'))
     # WebDriver may not open an extension's own page by address, so the popup is opened from Firefox's own side.
     with d.context(d.CONTEXT_CHROME):
-        d.execute_script("""const p=WebExtensionPolicy.getByID('cookies-ok@peter-kubin');
+        d.execute_script("""const p=WebExtensionPolicy.getByID('cookies-ok@muminoslaw');
           gBrowser.selectedTab=gBrowser.addTab(p.getURL('popup.html'),{triggeringPrincipal:Services.scriptSecurityManager.getSystemPrincipal()})""")
     time.sleep(1); d.switch_to.window(d.window_handles[-1])
     print('popup:', d.find_element('css selector', 'body').text.replace('\n', ' | '))
