@@ -34,5 +34,14 @@
   },
   "newTabNote": {
     "message": "Il browser non permette a nessuna estensione di funzionare nella pagina Nuova scheda. Se lì appare un banner dei cookie, rispondi tu una volta. Sui siti normali ci pensa Cookies OK."
+  },
+  "madeBy": {
+    "message": "Creato da"
+  },
+  "madeByAnd": {
+    "message": "e"
+  },
+  "coffee": {
+    "message": "Offri un caffè (PayPal)"
   }
 }
