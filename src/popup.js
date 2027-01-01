@@ -30,6 +30,7 @@ async function main() {
     const texts = await loadTexts(language);
     document.documentElement.lang = language;
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = texts[el.dataset.i18n].message;
+    $('coffee').title = texts.coffee.message;
     $('language').options[0].text = texts.auto.message;
     $('language').value = s.language;
     $('enabled').checked = s.enabled;
