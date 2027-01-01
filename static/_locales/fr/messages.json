@@ -34,5 +34,14 @@
   },
   "newTabNote": {
     "message": "Le navigateur n’autorise aucune extension sur la page Nouvel onglet. Si un bandeau cookies y apparaît, répondez-y une fois vous-même. Sur les sites ordinaires, Cookies OK s’en charge pour vous."
+  },
+  "madeBy": {
+    "message": "Réalisé par"
+  },
+  "madeByAnd": {
+    "message": "et"
+  },
+  "coffee": {
+    "message": "Offrir un café (PayPal)"
   }
 }
