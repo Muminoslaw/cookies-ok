@@ -79,7 +79,7 @@ const manifest = JSON.parse(fs.readFileSync(`${out}/manifest.json`, 'utf8'));
 delete manifest.minimum_chrome_version;
 manifest.background = { scripts: [manifest.background.service_worker] };
 manifest.browser_specific_settings = {
-  gecko: { id: 'cookies-ok@peter-kubin', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
+  gecko: { id: 'cookies-ok@muminoslaw', strict_min_version: '140.0', data_collection_permissions: { required: ['none'] } },
 };
 fs.writeFileSync(`${firefox}/manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
 
