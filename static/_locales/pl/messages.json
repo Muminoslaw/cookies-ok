@@ -34,5 +34,14 @@
   },
   "newTabNote": {
     "message": "Przeglądarka nie pozwala żadnej wtyczce działać na karcie startowej („Nowa karta”). Jeśli pojawi się tam baner cookies, kliknij go raz samodzielnie. Na zwykłych stronach Cookies OK zrobi to za Ciebie."
+  },
+  "madeBy": {
+    "message": "Wykonanie:"
+  },
+  "madeByAnd": {
+    "message": "i"
+  },
+  "coffee": {
+    "message": "Postaw kawę (PayPal)"
   }
 }
