@@ -1,6 +1,7 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const hits=[];
 const box=(inner,extra='')=>`<div id="b" style="position:fixed;bottom:0;left:0;right:0;background:#eee;padding:20px;${extra}">${inner}</div><script>window.clicked=null;document.querySelectorAll('#b button,#b a').forEach(x=>x.onclick=e=>{e.preventDefault();window.clicked=x.textContent;document.getElementById('b').remove()})</script>`;
+const tuya=(tag)=>`<div style="position:fixed;inset:0;background:#0008;z-index:1000"><div style="margin:50px auto;width:70%;background:#fff"><h3>Configuration Wizard</h3><button>All</button><button>Delete All</button></div></div>`+box(`<div><p>This site uses cookies and related technologies for site operation, analytics, and third party advertising purposes as described in our <a href="#">Privacy and Data Processing Policy</a>. You may choose to consent to our use of these technologies, reject non - essential technologies, or further manage your preferences.</p></div><div>${['Only Necessary','Manage Setting','Accept All'].map((t)=>`<${tag} class="btn" style="cursor:pointer;display:inline-block;padding:10px;background:#05f">${t}</${tag}>`).join('')}</div>`,'background:#000;color:#fff;z-index:9999').replace("#b button,#b a","#b .btn");
 const pages={
  klaro:`<script>window.klaroConfig={mustConsent:true,acceptAll:true,services:[{name:'ga',title:'GA',purposes:['stat']}],translations:{en:{purposes:{stat:'Stat'}}}}</script><script src="/nm/klaro/dist/klaro.js"></script>`,
  osano:`<link rel=stylesheet href="/nm/cookieconsent/build/cookieconsent.min.css"><script src="/nm/cookieconsent/build/cookieconsent.min.js"></script><script>addEventListener('load',()=>cookieconsent.initialise({type:'opt-in'}))</script>`,
@@ -20,9 +21,20 @@ const pages={
  broken:`<div id="tarteaucitronRoot"></div>`+box('<p>Wir verwenden Cookies für Statistik und Marketing.</p><button>Ablehnen</button><button>Alle akzeptieren</button>'),
  siteCss:`<div class="cookies" id="b" style="position:fixed;bottom:0">Informacja</div>`,
  nag:`<script src="http://fundingchoicesmessages.google.com:8123/i/pub-1"></script>`,
+ // Google's bar for blocked scripts, drawn the way its own code does it
+ nagBar:`<p>Article</p><script>(()=>{window.drawn=0;const W=(a,b)=>Math.floor(a+Math.random()*(b-a)),X=()=>{const d=document.createElement('div');d.className=Math.random().toString(36).slice(2);return d},Y=(b,c)=>{for(let i=W(1,5);i--;)b.appendChild(X());b.appendChild(c);for(let i=W(1,5);i--;)b.appendChild(X())};let g;
+ const T=()=>{window.drawn++;const b=X();b.style.bottom='0';b.style.left='0';b.style.position='fixed';b.style.width=W(100,110)+'%';b.style.zIndex=W(2147483544,2147483644).toString();b.style['background-color']='rgb(254,244,225)';b.style['box-shadow']='0 0 12px #888';b.style.color='rgb(5,5,5)';b.style.display='flex';b.style['justify-content']='center';b.style['font-family']='Roboto, Arial';const c=X();c.style.margin='24px';c.style.display='flex';const d=document.createElement('img');d.src='https://www.gstatic.com/images/icons/material/system/1x/warning_amber_24dp.png';const e=X(),f=X();f.textContent='You are seeing this message because ad or script blocking software is interfering with this page.';Y(e,f);Y(c,d);Y(c,e);Y(b,c);b.id='b';g=b;document.body.appendChild(b)};
+ const U=n=>{if(n<=0||g.offsetHeight&&g.offsetWidth)return;g.remove();T();setTimeout(()=>U(n-1),50)};
+ const s=document.createElement('script');s.src='http://fundingchoicesmessages.google.com:8123/nag.js';s.onerror=()=>{T();setTimeout(()=>U(3),50)};document.head.appendChild(s)})()</script>`,
  nagOwn:`<script>setTimeout(()=>{document.body.style.overflow='hidden';document.body.insertAdjacentHTML('beforeend','<div class="fc-ab-root" id="b" style="position:fixed;inset:0;background:#0008"><p>Rozważ wyłączenie blokady reklam</p></div>')},500)</script>`,
  hiddenLock:'<div style="height:3000px">x</div>'+`<style>.noscroll{overflow:hidden}</style><div class="gdpr-cookies-welcome-box" id="b" style="position:fixed;inset:0;background:#0008">Cookies</div><script>document.body.className='noscroll'</script>`,
  N_modal:'<div style="height:3000px">x</div>'+`<style>.noscroll{overflow:hidden}</style><div id="b" style="position:fixed;inset:0;background:#fff">Galeria zdjęć</div><script>document.body.className='noscroll'</script>`,
+ // platform.tuya.com: a black bar over an open window; its "buttons" may be plain elements
+ tuyaBtn:tuya('button'), tuyaDiv:tuya('div'), tuyaSpan:tuya('span'), tuyaA:tuya('a'),
+ tuyaPlain:tuya('div').replace(/cursor:pointer;/g,''),
+ tuyaHuge:'<div style="height:300px;overflow:hidden">'+'<div><span>x</span></div>'.repeat(6000)+'</div>'+tuya('div'),
+ N_bulk:box('<p>Your files. We use cookies on this site.</p><div>Accept all</div>'),
+ tuyaLate:`<script>setTimeout(()=>{const t=document.createElement('template');t.innerHTML=${JSON.stringify(tuya('div')).replace(/<\/script>/g,'<\\/script>')};document.body.append(t.content.querySelector('#b'));document.querySelectorAll('#b .btn').forEach(x=>x.onclick=()=>{window.clicked=x.textContent;b.remove()})},20000)</script>`,
  // negatives
  N_age:box('<p>This site uses age verification. You must be 18 or older to enter. We use cookies.</p><button>I am 18 or older</button><button>I am under 18, leave</button>'),
  N_news:box('<p>Subscribe to our newsletter and get 10% off!</p><input type=email><button>OK</button><button>No thanks</button>'),

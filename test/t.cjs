@@ -6,7 +6,7 @@ const {chromium}=require('/opt/node22/lib/node_modules/playwright');const {pages
  const vis=p=>p.evaluate(()=>({seenFrames:window.seen,clicked:window.clicked,scroll:getComputedStyle(document.body).overflowY,now:!!([...document.querySelectorAll('#b,.klaro .cookie-notice,.klaro .cookie-modal,.cc-window,#cc-main .cm,#tarteaucitronAlertBig')].find(b=>{const s=getComputedStyle(b);return b.getBoundingClientRect().height>0&&s.visibility!='hidden'&&s.opacity>.05})),cookie:document.cookie.slice(0,110)}));
  const run=async(n,w=7000)=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(n+': '+e.message));p.on('console',m=>/error|warn/.test(m.type())&&errs.push(n+' console: '+m.text().slice(0,200)));await p.goto(`http://${n=='siteCss'?'hi-tec.com.pl':n.toLowerCase().replace('_','')+'.test'}:8123/${n}`);await p.waitForTimeout(w);const v=await vis(p);if(process.env.SHOT)await p.screenshot({path:'/tmp/t/'+n+'.png'});await p.close();return v};
  const names=process.argv[2]?process.argv[2].split(','):Object.keys(pages);
- const res=await Promise.all(names.map(async n=>[n,await run(n)]));
+ const res=await Promise.all(names.map(async n=>[n,await run(n,n=='tuyaLate'?32000:7000)]));
  for(const [n,v] of res)console.log(n.padEnd(10),JSON.stringify(v));
  console.log('count',await sw.evaluate(()=>chrome.storage.local.get()));
  if(!process.argv[2]){

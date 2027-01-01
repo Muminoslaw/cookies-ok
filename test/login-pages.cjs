@@ -25,8 +25,11 @@ const pages={
  C_onLogin:`<form>${pass}<button type="button">Zaloguj się</button></form>`+dlg('<p>Wir verwenden Cookies für Analyse und Marketing.</p><button>Ablehnen</button><button>Alle akzeptieren</button>'),
  'C_bosw.pl':dlg('<p>Ta strona używa ciasteczek</p>','popup'),
 };
+// The same windows with buttons made of plain elements, as on platform.tuya.com.
+const plain=(h)=>h.replace(/<button([^>]*)>/g,'<div class="pb" style="cursor:pointer"$1>').replace(/<\/button>/g,'</div>');
+for(const n of ['plAgree','deAgree','enAgree','social','plSocial','late','shadow','captcha','win:oauth','win:password','C_win:banner','C_plain','C_onLogin'])pages[n+'Div']=plain(pages[n]).replace(/style="cursor:pointer"/g,n==='late'?"style='cursor:pointer'":'$&').replace(/class="pb"/g,n==='late'?"class='pb'":'$&');
 const srv=http.createServer((q,r)=>{const n=decodeURIComponent(q.url.slice(1));r.setHeader('content-type','text/html;charset=utf-8');
  if(n.startsWith('open:'))return r.end(`<!doctype html><button id="go" onclick="open('http://signin.test:8150/${n.slice(5)}','w','width=900,height=700')">Zaloguj</button>`);
- r.end(`<!doctype html><html><body><h1>Sklep</h1><p>${'Treść strony. '.repeat(200)}</p><script>window.clicked=null;window.hidden_=0;function hook(){document.querySelectorAll('#b button').forEach(x=>x.onclick=()=>{window.clicked=x.textContent;b.remove()})}
+ r.end(`<!doctype html><html><body><h1>Sklep</h1><p>${'Treść strony. '.repeat(200)}</p><script>window.clicked=null;window.hidden_=0;function hook(){document.querySelectorAll('#b button,#b .pb').forEach(x=>x.onclick=()=>{window.clicked=x.textContent;b.remove()})}
  (function f(){const e=document.getElementById('b');if(e){let o=1;for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x);o*=s.opacity;if(s.display=='none'||s.visibility=='hidden')o=0}if(o<.05)hidden_++}requestAnimationFrame(f)})()</script>${pages[n]||''}<script>hook()</script></body></html>`)}).listen(8150);
 module.exports={pages,srv};

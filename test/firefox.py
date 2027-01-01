@@ -18,7 +18,7 @@ try:
     # one page at a time: background tabs are throttled and would not behave like a page someone reads
     for n in (sys.argv[4].split(',') if len(sys.argv) > 4 else names):
         host = {'siteCss': 'hi-tec.com.pl'}.get(n, n.lower().replace('_', '') + '.test')
-        d.get(f'http://{host}:8123/{n}'); time.sleep(7 if n in ('late', 'loop', 'broken') else 3.5)
+        d.get(f'http://{host}:8123/{n}'); time.sleep(25 if n == 'tuyaLate' else 7 if n in ('late', 'loop', 'broken', 'tuyaHuge') else 3.5)
         print(n.ljust(10), json.dumps(d.execute_script(VIS), ensure_ascii=False))
     def ad(n):
         d.get(f'http://a.test:8140/{n}'); time.sleep(3)
