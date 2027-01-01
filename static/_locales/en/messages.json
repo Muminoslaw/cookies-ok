@@ -34,5 +34,14 @@
   },
   "newTabNote": {
     "message": "The browser doesn’t let any extension work on the new tab page. If a cookie banner appears there, answer it yourself once. On ordinary sites Cookies OK does it for you."
+  },
+  "madeBy": {
+    "message": "Made by"
+  },
+  "madeByAnd": {
+    "message": "and"
+  },
+  "coffee": {
+    "message": "Buy a coffee (PayPal)"
   }
 }
