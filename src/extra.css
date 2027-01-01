@@ -3,3 +3,8 @@
 /* Google's "please turn off your ad blocker" window, where its script had to stay allowed */
 .fc-ab-root { display: none !important; }
 body:has(> .fc-ab-root) { overflow: auto !important; }
+/* Google's yellow bar "ad or script blocking software is interfering with this page" (tvn24.pl). The page draws it itself when
+   Google's script is blocked, by this extension or an ad blocker. Its class names are random, so it is known by its look.
+   Not "display: none": its script checks the bar's size and draws it again. */
+body > div[style*="position: fixed"][style*="z-index: 2147483"]:has(img[src*="/material/system/1x/warning_amber"]),
+body > div[style*="position: fixed"][style*="z-index: 2147483"][style*="rgb(136, 136, 136) 0px 0px 12px"][style*="Roboto, Arial"] { visibility: hidden !important; pointer-events: none !important; }

@@ -2,6 +2,7 @@ import { snippets } from '../vendor/autoconsent-lib/eval-snippets';
 import { DEFAULTS, isOff, siteOf } from './settings';
 import { SIGN_IN_FIELDS } from './signin';
 import { SIGN_IN_FILTERS } from './careful';
+import { checkForNewVersion } from './update';
 
 const load = (file) => fetch(chrome.runtime.getURL(file)).then((r) => r.json());
 const rulesReady = load('rules.json');
@@ -57,8 +58,13 @@ async function showStateEverywhere() {
 showStateEverywhere().catch(() => {});
 // The browser forgets a tab's icon when the tab goes to another page.
 chrome.tabs.onUpdated.addListener((id, change, tab) => {
-  if (change.status === 'complete') showState(tab).catch(() => {});
+  if (change.status !== 'complete') return;
+  showState(tab).catch(() => {});
+  checkForNewVersion();
 });
+// Looked for whenever the browser wakes this script anyway: at its start, when a page has loaded, when the tab changes.
+chrome.tabs.onActivated.addListener(checkForNewVersion);
+checkForNewVersion();
 
 let applying = Promise.resolve();
 function queueApply() {

@@ -1,7 +1,7 @@
 import AutoConsent from '../vendor/autoconsent-lib/web';
 import { AutoConsentHeuristicCMP } from '../vendor/autoconsent-lib/cmps/base';
 import { getPotentialPopups } from '../vendor/autoconsent-lib/heuristics';
-import { hasHeuristicPatterns } from '../vendor/autoconsent-lib/heuristic-classify';
+import { classifyButtons, hasHeuristicPatterns } from '../vendor/autoconsent-lib/heuristic-classify';
 import { watchForEmptyAds } from './ads';
 import { DEFAULTS, isOff, siteOf } from './settings';
 import { getStyleElement, hideElements, isElementVisible, isTopFrame } from '../vendor/autoconsent-lib/utils';
@@ -18,14 +18,62 @@ const ACCEPT_IT = /^accett[ao]( e (continua|chiudi|prosegui))?$|^accett[ao] (tut
 
 // The library's heuristic only refuses; this one picks the accepting button.
 function acceptButton(popup) {
-  const usable = popup.buttons.filter((b) => !PAID.test(b.text) && mayPress(b, popup, ALL.test(b.text)));
+  return pick(popup.buttons, popup) || pick(plainButtons(popup.element), popup);
+}
+
+function pick(buttons, { element }) {
+  const usable = buttons.filter((b) => !PAID.test(b.text) && mayPress(b, { element, buttons }, ALL.test(b.text)));
   const accept = usable.filter((b) => b.regexClassification === 'accept' || ACCEPT_IT.test(b.text.trim()));
   return accept.find((b) => ALL.test(b.text)) || accept[0] || usable.find((b) => b.regexClassification === 'acknowledge');
 }
 
+// Some sites (platform.tuya.com) build their buttons from plain elements, which the library doesn't take for buttons.
+// Only elements with nothing but a short label count, and only with the hand cursor or next to a refusing or settings one.
+function plainButtons(root) {
+  const found = [];
+  const scopes = [root];
+  for (const scope of scopes) {
+    if (scope.shadowRoot) scopes.push(scope.shadowRoot);
+    for (const element of scope.querySelectorAll('*')) {
+      if (element.shadowRoot) scopes.push(element.shadowRoot);
+      if (element.childElementCount || !(element instanceof HTMLElement)) continue;
+      const text = element.textContent.trim();
+      if (!text || text.length > 40 || !isElementVisible(element)) continue;
+      found.push({ text, element });
+    }
+  }
+  classifyButtons(found);
+  if (found.some((b) => b.regexClassification === 'reject' || b.regexClassification === 'settings')) return found;
+  return found.filter((b) => getComputedStyle(b.element).cursor === 'pointer');
+}
+
+function isCookieBanner(popup) {
+  if (!hasHeuristicPatterns(popup.text.trim(), 'popup') || !acceptButton(popup)) return false;
+  return !isSignIn({ element: popup.element, buttons: [...popup.buttons, ...plainButtons(popup.element)] });
+}
+
+function findBanners(timeout) {
+  const banners = getPotentialPopups(timeout, true).filter(isCookieBanner);
+  return banners.length || !isTopFrame() ? banners : bannersOnTop();
+}
+
+// On very large pages the library's search runs out of time, and its quick look at the page's edges needs real buttons.
+function bannersOnTop() {
+  for (const y of [innerHeight - 90, innerHeight - 30, innerHeight / 2, 60]) {
+    let el = document.elementFromPoint(innerWidth / 2, y);
+    for (let depth = 0; el && el !== document.body && el !== document.documentElement && depth < 8; depth++, el = el.parentElement) {
+      if (!(el instanceof HTMLElement)) continue;
+      if (el.getBoundingClientRect().height > innerHeight || el.querySelector('input:not([type=checkbox], [type=button]), textarea')) break;
+      const popup = { element: el, text: el.innerText || '', buttons: [] };
+      if (popup.text.length < 5000 && isCookieBanner(popup)) return [popup];
+    }
+  }
+  return [];
+}
+
 AutoConsentHeuristicCMP.prototype.detectCmp = async function () {
   await new Promise((resolve) => setTimeout(resolve, 0));
-  this.popups = getPotentialPopups(100, true).filter((p) => acceptButton(p) && hasHeuristicPatterns(p.text.trim(), 'popup') && !isSignIn(p));
+  this.popups = findBanners(100);
   this.name = 'HEURISTIC-ACCEPT';
   return this.popups.length > 0;
 };
@@ -109,9 +157,9 @@ const uncloak = new Set();
 function cloakBanners() {
   checkForSignIn();
   if (isFree()) return;
-  for (const popup of getPotentialPopups(15, true)) {
+  for (const popup of findBanners(15)) {
     const el = popup.element;
-    if (cloaked.has(el) || el === document.body || !acceptButton(popup) || !hasHeuristicPatterns(popup.text.trim(), 'popup') || isSignIn(popup)) continue;
+    if (cloaked.has(el) || el === document.body) continue;
     cloaked.add(el);
     const before = [el.style.getPropertyValue('opacity'), el.style.getPropertyPriority('opacity')];
     el.style.setProperty('opacity', '0', 'important');
