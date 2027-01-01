@@ -150,6 +150,7 @@ async function init(msg, sender) {
   return { type: 'initResp', config: msg.free ? { ...CONFIG, enableCosmeticRules: false } : CONFIG, adSpaces, rules: { autoconsent } };
 }
 
+let unblocking = Promise.resolve();
 // Only once per tab and site, so that a page which is locked for another reason isn't loaded again and again.
 async function unblock(sender) {
   const site = siteOf(sender.tab.url);
@@ -159,7 +160,11 @@ async function unblock(sender) {
   if (rules.some(({ condition: c }) => c.tabIds?.includes(tabId) && c.requestDomains?.includes(site))) return;
   const id = Math.max(0, ...rules.map((r) => r.id)) + 1;
   await chrome.declarativeNetRequest.updateSessionRules({
-    addRules: [{ id, priority: 10, action: { type: 'allowAllRequests' }, condition: { tabIds: [tabId], requestDomains: [site], resourceTypes: ['main_frame'] } }],
+    addRules: [
+      { id, priority: 10, action: { type: 'allowAllRequests' }, condition: { tabIds: [tabId], requestDomains: [site], resourceTypes: ['main_frame'] } },
+      // The browser sometimes applies the rule above only after the page has asked for its first scripts.
+      { id: id + 1, priority: 10, action: { type: 'allow' }, condition: { tabIds: [tabId], initiatorDomains: [site] } },
+    ],
   });
   await chrome.tabs.reload(tabId);
 }
@@ -207,7 +212,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     return true;
   }
   if (msg.type === 'unblock') {
-    if (sender.frameId === 0) unblock(sender).catch(() => {});
+    // One after the other: two tabs at the same moment would pick the same rule number, and one would stay locked.
+    if (sender.frameId === 0) unblocking = unblocking.then(() => unblock(sender)).catch(() => {});
     return;
   }
   if (msg.type === 'free') {
