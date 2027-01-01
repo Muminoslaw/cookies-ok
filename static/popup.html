@@ -14,6 +14,8 @@ select { font: inherit; padding: 3px; }
 p { margin: 10px 0 0; font-size: 12px; opacity: .8; }
 button { width: 100%; margin-top: 8px; padding: 7px; font: inherit; cursor: pointer; }
 #closed { margin: 0 0 6px; padding: 9px 11px; border-radius: 6px; font-size: 13px; opacity: 1; background: light-dark(#fff1dc, #4a3418); }
+#made { text-align: center; }
+#made a { color: light-dark(#8a4b10, #f0b878); }
 </style>
 </head>
 <body>
@@ -25,6 +27,7 @@ button { width: 100%; margin-top: 8px; padding: 7px; font: inherit; cursor: poin
 <button id="reload" hidden data-i18n="reload"></button>
 <label><span data-i18n="language"></span> <select id="language"></select></label>
 <p><span data-i18n="count"></span> <b id="count">0</b></p>
+<p id="made"><span data-i18n="madeBy"></span> <a id="coffee" href="https://paypal.me/muminoslaw" target="_blank" rel="noopener noreferrer">Muminosław ☕</a> <span data-i18n="madeByAnd"></span> Claudzik</p>
 <script src="popup.js"></script>
 </body>
 </html>
